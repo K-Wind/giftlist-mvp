@@ -1,0 +1,65 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  giftLists GiftList[]
+}
+
+model GiftList {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  eventDate   DateTime?
+  slug        String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  gifts       Gift[]
+}
+
+model Gift {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  price       Float?
+  imageUrl    String?
+  url         String?
+  priority    Int      @default(0) // 0 = normal, 1 = high, 2 = must-have
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  giftListId  String
+  giftList    GiftList @relation(fields: [giftListId], references: [id], onDelete: Cascade)
+
+  claim       Claim?
+}
+
+model Claim {
+  id          String   @id @default(cuid())
+  claimerName String
+  claimerEmail String?
+  message     String?
+  createdAt   DateTime @default(now())
+
+  giftId      String   @unique
+  gift        Gift     @relation(fields: [giftId], references: [id], onDelete: Cascade)
+}
